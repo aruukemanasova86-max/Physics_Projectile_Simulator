@@ -20,9 +20,17 @@ TRAIL_COLOR = (100, 180, 255)
 TEXT_COLOR = (230, 235, 245)
 AIM_COLOR = (255, 210, 80)
 
+# Планеты и ускорение свободного падения g (м/с²)
+PLANETS = {
+    "1": ("Земля", 9.81),
+    "2": ("Луна", 1.62),
+    "3": ("Марс", 3.71),
+}
+current_planet = "1"
+planet_name, G = PLANETS[current_planet]
+
 # Физические параметры (масштаб: 1 метр = 5 пикселей)
 SCALE = 5.0
-G = 9.81
 
 angle_deg = 45.0     # Угол броска (градусы)
 v0 = 55.0            # Начальная скорость (м/с)
@@ -62,6 +70,10 @@ while running:
                 t = 0.0
                 trail = [(start_x, start_y)]
             elif event.key == pygame.K_r:
+                reset_simulation()
+            elif event.unicode in PLANETS:
+                current_planet = event.unicode
+                planet_name, G = PLANETS[current_planet]
                 reset_simulation()
 
     # Управление параметрами до запуска
@@ -123,9 +135,10 @@ while running:
 
     # Панель телеметрии
     info_lines = [
+        f"Планета [1-3]: {planet_name} (g = {G} м/с²)",
         f"Угол (UP/DOWN): {angle_deg:.1f}° | Скорость v0 (LEFT/RIGHT): {v0:.1f} м/с",
         f"Время: {t:.2f} с | Дальность: {distance_m:.1f} м | Макс. высота: {max_height_m:.1f} м",
-        "SPACE — запуск | R — сброс"
+        "SPACE — запуск | R — сброс | 1/2/3 — планета",
     ]
     for i, line in enumerate(info_lines):
         surf = font.render(line, True, TEXT_COLOR)
